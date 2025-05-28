@@ -1,57 +1,46 @@
-export type MessageSender = "agent" | "customer" | "system";
+// src/lib/types.ts
 
+// Define the agent status types
+export type AgentStatus = 'online' | 'thinking' | 'responding' | 'idle' | 'offline';
+
+// Define the agent store interface
+export interface AgentState {
+  status: AgentStatus;
+  name: string;
+  avatarUrl: string;
+  isTyping: boolean;
+  setStatus: (status: AgentStatus) => void;
+  setIsTyping: (isTyping: boolean) => void;
+  setName: (name: string) => void;
+  setAvatarUrl: (url: string) => void;
+}
+
+// Message type for conversation
 export interface Message {
   id: string;
   text: string;
-  sender: MessageSender;
+  sender: 'agent' | 'customer' | 'system';
   timestamp: string;
 }
 
+// Knowledge item type
 export interface KnowledgeItem {
   id: string;
-  type: "product" | "policy" | "order" | "other";
-  score?: number;
-  [key: string]: any;
-}
-
-export interface Knowledge {
-  primary: {
-    category: string;
-    items: KnowledgeItem[];
-  };
-  secondary: {
-    category: string;
-    items: KnowledgeItem[];
-  };
-  other: KnowledgeItem[];
-}
-
-export interface ActionParameter {
+  title: string;
+  content: string;
   type: string;
-  description: string;
-  required: boolean;
-  default?: any;
+  score?: number;
 }
 
+// Action type
 export interface Action {
   id: string;
   name: string;
   description: string;
-  parameters: Record<string, ActionParameter>;
-  extracted_parameters: Record<string, any>;
   confidence: number;
-  completeness: number;
 }
 
-export interface Analysis {
-  intent: string;
-  entities: Record<string, any>;
-  sentiment: "positive" | "negative" | "neutral";
-  urgency: "low" | "medium" | "high";
-  topics: string[];
-  timestamp: number;
-}
-
+// WebSocket message type
 export interface WebSocketMessage {
   type: string;
   [key: string]: any;
