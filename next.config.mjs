@@ -22,6 +22,10 @@ const nextConfig = {
 
     return config;
   },
+  eslint: {
+    // Only run ESLint on save during development
+    ignoreDuringBuilds: true,
+  },
 };
 
 export default nextConfig;

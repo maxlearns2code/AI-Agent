@@ -15,7 +15,7 @@ export function StatusIndicator({
   return (
     <div className="flex items-center space-x-2">
       <Badge
-        variant={connected ? "success" : "destructive"}
+        variant={connected ? "default" : "destructive"}
         className={
           connected ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"
         }

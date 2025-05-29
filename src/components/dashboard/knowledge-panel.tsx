@@ -4,13 +4,14 @@ import { KnowledgeCard } from "@/components/common/knowledge-card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useConversationStore } from "@/store/conversation-store";
 import { useKnowledgeStore } from "@/store/knowledge-store";
+import { KnowledgeItem } from '../../lib/types';
 
 export function KnowledgePanel() {
   const { knowledge } = useKnowledgeStore();
   const { addAgentMessage } = useConversationStore();
 
   // Share knowledge with customer
-  const shareWithCustomer = (item: any) => {
+  const shareWithCustomer = (item: KnowledgeItem) => {
     const text =
       item.type === "product"
         ? `Here are the details for ${item.name}: ${item.description}`
@@ -35,7 +36,7 @@ export function KnowledgePanel() {
                   : "Policy Information"}
               </h3>
 
-              {knowledge.primary.items.map((item) => (
+              {knowledge.primary.items.map((item: KnowledgeItem) => (
                 <KnowledgeCard
                   key={item.id}
                   item={item}
@@ -54,7 +55,7 @@ export function KnowledgePanel() {
                   : "Related Policies"}
               </h3>
 
-              {knowledge.secondary.items.map((item) => (
+              {knowledge.secondary.items.map((item: KnowledgeItem) => (
                 <KnowledgeCard
                   key={item.id}
                   item={item}
