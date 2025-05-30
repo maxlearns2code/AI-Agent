@@ -1,7 +1,10 @@
-// src/lib/types.ts
-
 // Define the agent status types
-export type AgentStatus = 'online' | 'thinking' | 'responding' | 'idle' | 'offline';
+export type AgentStatus =
+  | "online"
+  | "thinking"
+  | "responding"
+  | "idle"
+  | "offline";
 
 // Define the agent store interface
 export interface AgentState {
@@ -19,7 +22,7 @@ export interface AgentState {
 export interface Message {
   id: string;
   text: string;
-  sender: 'agent' | 'customer' | 'system';
+  sender: "agent" | "customer" | "system";
   timestamp: string;
 }
 
@@ -48,15 +51,14 @@ export type KnowledgeItem = (
 export interface Knowledge {
   primary: {
     items: KnowledgeItem[];
-    category?: string;  // Optional category
+    category?: string; // Optional category
   };
   secondary: {
     items: KnowledgeItem[];
-    category?: string;  // Optional category
+    category?: string; // Optional category
   };
   timestamp: number;
 }
-
 
 // Updated Action type
 export interface Action {
@@ -79,12 +81,10 @@ export interface Analysis {
   topics?: string[];
 }
 
-
-
 // Improved WebSocket message type
 export interface WebSocketMessage {
   type: string;
-  
+
   // Common message properties
   id?: string;
   content?: string;
@@ -101,7 +101,7 @@ export interface WebSocketMessage {
     timestamp: number;
   };
   result?: {
-    status: 'success' | 'error';
+    status: "success" | "error";
     timestamp: number;
     result: {
       message: string;
@@ -112,5 +112,3 @@ export interface WebSocketMessage {
   // Type-safe index signature
   [key: string]: unknown; // Changed from any -> unknown
 }
-
-
