@@ -1,46 +1,29 @@
 "use client";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
-  TypingIndicator,
   VirtualAgent,
   VirtualAgentCard,
 } from "@/components/virtual-agent/virtual-agent";
-import { VoiceRecorder } from "@/components/virtual-agent/voice-recorder";
 import { AgentStatus } from "@/lib/types";
 import { useAgentStore } from "@/store/agent-store";
 import { useEffect, useState } from "react";
 
-// Example message type
-interface Message {
-  id: string;
-  text: string;
-  sender: "agent" | "customer" | "system";
-  timestamp: string;
-}
+// Import component types
+import { Message } from "@/components/common/message-bubble";
+import { KnowledgeItem } from "@/components/common/knowledge-card";
+import { Action } from "@/components/common/action-card";
+import { StatusIndicator } from "@/components/common/status-indicator";
 
-// Example knowledge item type
-interface KnowledgeItem {
-  id: string;
-  title: string;
-  content: string;
-  type: string;
-  score?: number;
-}
-
-// Example action type
-interface Action {
-  id: string;
-  name: string;
-  description: string;
-  confidence: number;
-}
+// Import dashboard panels
+import { ActionPanel } from "@/components/dashboard/action-panel";
+import { AnalysisPanel } from "@/components/dashboard/analysis-panel";
+import { ConversationPanel } from "@/components/dashboard/conversation-panel";
+import { KnowledgePanel } from "@/components/dashboard/knowledge-panel";
 
 export function Dashboard() {
   // Agent state from store
@@ -153,9 +136,36 @@ export function Dashboard() {
 
   // Add this useEffect to silence the error temporarily
   useEffect(() => {
-    // Empty dependency array = runs once on mount
-    setKnowledgeItems([]);
-    setActions([]);
+    // Simulate fetching knowledge items and actions
+    // This would typically be an API call
+    setKnowledgeItems([{
+      id: "k1",
+      title: "Order #ORD12345",
+      content:
+        "Status: Shipped, Expected delivery: May 30, 2025, Carrier: FedEx, Tracking: FX123456789",
+      type: "order",
+      score: 0.95,
+    },
+    {
+      id: "k2",
+      title: "Return Policy",
+      content:
+        "Items can be returned within 30 days of delivery for a full refund.",
+      type: "policy",
+      score: 0.82,
+    },]);
+    setActions([{
+      id: "a1",
+      name: "Track Order",
+      description: "Check the current status and location of the order",
+      confidence: 0.9,
+    },
+    {
+      id: "a2",
+      name: "Initiate Return",
+      description: "Start the return process for this order",
+      confidence: 0.7,
+    },]);
   }, []); // Add dependencies if needed
 
   // Function to cycle through statuses (for demo)
@@ -304,14 +314,11 @@ export function Dashboard() {
                         "offline",
                       ] as AgentStatus[]
                     ).map((statusType) => (
-                      <Badge
+                      <StatusIndicator
                         key={statusType}
-                        variant={status === statusType ? "default" : "outline"}
-                        className="cursor-pointer"
+                        status={statusType}
                         onClick={() => setStatus(statusType)}
-                      >
-                        {statusType}
-                      </Badge>
+                      />
                     ))}
                   </div>
                 </div>
@@ -365,86 +372,13 @@ export function Dashboard() {
           <div className="lg:col-span-3 grid grid-cols-1 md:grid-cols-3 gap-6">
             {/* Conversation panel */}
             <div className="md:col-span-2">
-              <Card className="flex flex-col h-[600px]">
-                {/* Panel header with agent */}
-                <div className="flex items-center p-4 border-b">
-                  <VirtualAgent size="sm" showName={true} />
-                  <h2 className="ml-4 font-semibold">Conversation</h2>
-                </div>
-
-                {/* Messages area */}
-                <ScrollArea className="flex-1 p-4">
-                  <div className="space-y-4">
-                    {messages.map((message) => (
-                      <div
-                        key={message.id}
-                        className={`flex ${
-                          message.sender !== "agent" &&
-                          message.sender !== "system"
-                            ? "justify-end"
-                            : ""
-                        }`}
-                      >
-                        {message.sender === "agent" && (
-                          <VirtualAgent
-                            size="sm"
-                            showName={false}
-                            showStatus={false}
-                            className="mr-2 mt-1"
-                          />
-                        )}
-
-                        <div
-                          className={`p-3 rounded-lg max-w-[80%] ${
-                            message.sender === "agent"
-                              ? "bg-slate-100 dark:bg-slate-800"
-                              : message.sender === "system"
-                              ? "bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-sm"
-                              : "bg-blue-100 dark:bg-blue-900"
-                          }`}
-                        >
-                          <p>{message.text}</p>
-                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                            {new Date(message.timestamp).toLocaleTimeString()}
-                          </p>
-                        </div>
-                      </div>
-                    ))}
-
-                    {/* Typing indicator */}
-                    {isTyping && (
-                      <div className="flex">
-                        <VirtualAgent
-                          size="sm"
-                          showName={false}
-                          showStatus={false}
-                          className="mr-2 mt-1"
-                        />
-                        <div className="p-3 rounded-lg bg-slate-100 dark:bg-slate-800">
-                          <TypingIndicator />
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </ScrollArea>
-
-                {/* Input area */}
-                <div className="p-4 border-t">
-                  <div className="flex space-x-2">
-                    <VoiceRecorder
-                      onTranscription={(text) => setInputText(text)}
-                      className="flex-shrink-0"
-                    />
-                    <Input
-                      value={inputText}
-                      onChange={(e) => setInputText(e.target.value)}
-                      placeholder="Type your message..."
-                      onKeyDown={(e) => e.key === "Enter" && sendMessage()}
-                    />
-                    <Button onClick={sendMessage}>Send</Button>
-                  </div>
-                </div>
-              </Card>
+              <ConversationPanel
+                messages={messages}
+                isTyping={isTyping}
+                inputText={inputText}
+                setInputText={setInputText}
+                sendMessage={sendMessage}
+              />
             </div>
 
             {/* Right panels */}
@@ -456,109 +390,9 @@ export function Dashboard() {
                   <TabsTrigger value="analysis">Analysis</TabsTrigger>
                 </TabsList>
 
-                {/* Knowledge panel */}
-                <TabsContent value="knowledge" className="mt-4 space-y-4">
-                  {knowledgeItems.map((item) => (
-                    <Card key={item.id} className="p-4">
-                      <div className="flex justify-between items-start mb-2">
-                        <h3 className="font-medium">{item.title}</h3>
-                        <Badge variant="outline">{item.type}</Badge>
-                      </div>
-                      <p className="text-sm text-slate-600 dark:text-slate-300">
-                        {item.content}
-                      </p>
-                      {item.score && (
-                        <div className="mt-2 flex items-center">
-                          <div className="h-1 flex-1 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
-                            <div
-                              className="h-full bg-green-500"
-                              style={{ width: `${item.score * 100}%` }}
-                            />
-                          </div>
-                          <span className="ml-2 text-xs text-slate-500">
-                            {Math.round(item.score * 100)}%
-                          </span>
-                        </div>
-                      )}
-                    </Card>
-                  ))}
-                </TabsContent>
-
-                {/* Actions panel */}
-                <TabsContent value="actions" className="mt-4 space-y-4">
-                  {actions.map((action) => (
-                    <Card key={action.id} className="p-4">
-                      <div className="flex justify-between items-start mb-2">
-                        <h3 className="font-medium">{action.name}</h3>
-                        <Badge variant="outline">
-                          {Math.round(action.confidence * 100)}%
-                        </Badge>
-                      </div>
-                      <p className="text-sm text-slate-600 dark:text-slate-300 mb-3">
-                        {action.description}
-                      </p>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="w-full"
-                        onClick={() => executeAction(action.id)}
-                      >
-                        Execute
-                      </Button>
-                    </Card>
-                  ))}
-                </TabsContent>
-
-                {/* Analysis panel */}
-                <TabsContent value="analysis" className="mt-4">
-                  <Card className="p-4">
-                    <h3 className="font-medium mb-3">Conversation Analysis</h3>
-
-                    <div className="space-y-3">
-                      <div>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">
-                          Intent
-                        </p>
-                        <p className="font-medium">Order Status Inquiry</p>
-                      </div>
-
-                      <div>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">
-                          Entities
-                        </p>
-                        <div className="flex flex-wrap gap-2 mt-1">
-                          <Badge variant="outline">Order #ORD12345</Badge>
-                        </div>
-                      </div>
-
-                      <div>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">
-                          Sentiment
-                        </p>
-                        <div className="flex items-center mt-1">
-                          <div className="h-2 flex-1 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
-                            <div
-                              className="h-full bg-blue-500"
-                              style={{ width: "60%" }}
-                            />
-                          </div>
-                          <span className="ml-2 text-xs">Neutral</span>
-                        </div>
-                      </div>
-
-                      <div>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">
-                          Topics
-                        </p>
-                        <div className="flex flex-wrap gap-2 mt-1">
-                          <Badge variant="outline">Order Status</Badge>
-                          <Badge variant="outline">Shipping</Badge>
-                          <Badge variant="outline">Tracking</Badge>
-                        </div>
-                      </div>
-                    </div>
-                  </Card>
-                </TabsContent>
+                <KnowledgePanel knowledgeItems={knowledgeItems} />
+                <ActionPanel actions={actions} onExecuteAction={executeAction} />
+                <AnalysisPanel />
               </Tabs>
             </div>
           </div>

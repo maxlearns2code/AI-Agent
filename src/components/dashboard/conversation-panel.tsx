@@ -1,76 +1,80 @@
 "use client";
 
-import { MessageBubble } from "@/components/common/message-bubble";
+import { Card } from "@/components/ui/card";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { useWebSocket } from "@/hooks/use-websocket";
-import { useConversationStore } from "@/store/conversation-store";
-import { Send } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { VirtualAgent, TypingIndicator } from "@/components/virtual-agent/virtual-agent";
+import { VoiceRecorder } from "@/components/virtual-agent/voice-recorder";
+import { MessageBubble, Message } from "@/components/common/message-bubble";
 
-export function ConversationPanel() {
-  const { messages, inputText, setInputText, addAgentMessage } =
-    useConversationStore();
-  const { connected, sendAgentMessage } = useWebSocket();
+interface ConversationPanelProps {
+  messages: Message[];
+  isTyping: boolean;
+  inputText: string;
+  setInputText: (text: string) => void;
+  sendMessage: () => void;
+}
 
-  // Ref for auto-scrolling
-  const scrollAreaRef = useRef<HTMLDivElement>(null);
-
-  // Scroll to bottom when messages change
-  useEffect(() => {
-    if (scrollAreaRef.current) {
-      const scrollContainer = scrollAreaRef.current.querySelector(
-        "[data-radix-scroll-area-viewport]"
-      );
-      if (scrollContainer) {
-        scrollContainer.scrollTop = scrollContainer.scrollHeight;
-      }
-    }
-  }, [messages]);
-
-  // Handle form submission
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (inputText.trim()) {
-      // Add message to state
-      const message = addAgentMessage(inputText);
-
-      // Send to WebSocket
-      if (connected) {
-        sendAgentMessage(inputText, message.id);
-      }
-
-      // Clear input
-      setInputText("");
-    }
-  };
-
+export function ConversationPanel({
+  messages,
+  isTyping,
+  inputText,
+  setInputText,
+  sendMessage
+}: ConversationPanelProps) {
   return (
-    <div className="flex flex-col h-full">
-      <ScrollArea className="flex-1 pr-4" ref={scrollAreaRef}>
-        <div className="py-4">
+    <Card className="flex flex-col h-[600px]">
+      {/* Panel header with agent */}
+      <div className="flex items-center p-4 border-b">
+        <VirtualAgent size="sm" showName={true} />
+        <h2 className="ml-4 font-semibold">Conversation</h2>
+      </div>
+
+      {/* Messages area */}
+      <ScrollArea className="flex-1 p-4">
+        <div className="space-y-4">
           {messages.map((message) => (
-            <MessageBubble key={message.id} message={message} />
+            <MessageBubble 
+              key={message.id} 
+              message={message} 
+              showAvatar={message.sender === "agent"}
+            />
           ))}
+
+          {/* Typing indicator */}
+          {isTyping && (
+            <div className="flex">
+              <VirtualAgent
+                size="sm"
+                showName={false}
+                showStatus={false}
+                className="mr-2 mt-1"
+              />
+              <div className="p-3 rounded-lg bg-slate-100 dark:bg-slate-800">
+                <TypingIndicator />
+              </div>
+            </div>
+          )}
         </div>
       </ScrollArea>
 
-      <form onSubmit={handleSubmit} className="mt-4">
+      {/* Input area */}
+      <div className="p-4 border-t">
         <div className="flex space-x-2">
           <Input
-            placeholder="Type your response..."
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}
-            className="flex-1"
+            placeholder="Type your message..."
+            onKeyDown={(e) => e.key === "Enter" && sendMessage()}
           />
-          <Button type="submit" disabled={!connected || !inputText.trim()}>
-            <Send className="h-4 w-4 mr-2" />
-            Send
-          </Button>
+          <VoiceRecorder
+            onTranscription={(text) => setInputText(text)}
+            className="flex-shrink-0"
+          />
+          <Button onClick={sendMessage}>Send</Button>
         </div>
-      </form>
-    </div>
+      </div>
+    </Card>
   );
 }

@@ -1,55 +1,44 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { KnowledgeItem } from "@/lib/types";
-import { Share } from "lucide-react";
+
+// Knowledge item type definition
+export interface KnowledgeItem {
+  id: string;
+  title: string;
+  content: string;
+  type: string;
+  score?: number;
+}
 
 interface KnowledgeCardProps {
   item: KnowledgeItem;
-  className?: string;
-  onClick?: () => void;
-  onShare?: () => void;
 }
 
-export const KnowledgeCard: React.FC<KnowledgeCardProps> = ({
-  item,
-  className = "",
-  onClick,
-  onShare,
-}) => {
+export function KnowledgeCard({ item }: KnowledgeCardProps) {
   return (
-    <Card className={`p-4 ${className}`} onClick={onClick}>
-      <div className="flex justify-between items-start">
-        <h3 className="text-lg font-semibold">
-          {item.type === "policy" ? item.title : item.name}
-        </h3>
+    <Card className="p-4">
+      <div className="flex justify-between items-start mb-2">
+        <h3 className="font-medium">{item.title}</h3>
         <Badge variant="outline">{item.type}</Badge>
-        {onShare && (
-          <Button
-            variant="ghost"
-            size="sm"
-            className="p-0 h-6 w-6"
-            onClick={(e) => {
-              e.stopPropagation(); // Prevent card onClick from firing
-              onShare();
-            }}
-            title="Share with customer"
-          >
-            <Share className="h-4 w-4" />
-          </Button>
-        )}
       </div>
-
-      <p className="text-sm text-muted-foreground mt-1">
-        {item.type}
-        {/* Add score to your KnowledgeItem type if missing */}
-        {typeof item.score === "number" &&
-          ` • Score: ${Math.round(item.score * 100)}%`}
+      <p className="text-sm text-slate-600 dark:text-slate-300">
+        {item.content}
       </p>
-
-      <p className="mt-2 text-sm">{item.type === "policy" ? item.content : item.description}</p>
+      {item.score && (
+        <div className="mt-2 flex items-center">
+          <div className="h-1 flex-1 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+            <div
+              className="h-full bg-green-500"
+              style={{ width: `${item.score * 100}%` }}
+            />
+          </div>
+          <span className="ml-2 text-xs text-slate-500">
+            {Math.round(item.score * 100)}%
+          </span>
+        </div>
+      )}
     </Card>
   );
-};
+}
